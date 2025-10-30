@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frankenstein Multiple-Choice Quiz</title>
+<style>
+  body {
+    font-family: "Georgia", serif;
+    background: #0d0d0d;
+    color: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  #quiz-container {
+    background: #1c1c1c;
+    border: 2px solid #5a5a5a;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 800px;
+    padding: 30px;
+    box-shadow: 0 0 25px rgba(255,255,255,0.1);
+  }
+  h1 {
+    text-align: center;
+    color: #7fdcff;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+  .option {
+    background: #2a2a2a;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .option:hover {
+    background: #3c3c3c;
+  }
+  #feedback {
+    margin-top: 15px;
+    font-weight: bold;
+  }
+  #next {
+    display: block;
+    margin: 20px auto;
+    background: #7fdcff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #000;
+  }
+  #next:hover {
+    background: #b9ecff;
+  }
+  #score {
+    text-align: center;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+  <h1>Frankenstein Quiz</h1>
+  <div id="question"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <button id="next">Next Question</button>
+  <div id="score"></div>
+</div>
+
+<script>
+const quizData = [
+  {
+    q: "Beaufort's relationship to Victor and Caroline:",
+    options: [
+      "Victor’s uncle",
+      "Victor’s father’s friend; his daughter married Alphonse Frankenstein",
+      "Victor’s teacher",
+      "A scientist at Ingolstadt"
+    ],
+    correct: 1
+  },
+  {
+    q: "Henry Clerval's role in Victor's life:",
+    options: [
+      "His cousin and rival",
+      "His best friend and moral opposite",
+      "His laboratory assistant",
+      "His half-brother"
+    ],
+    correct: 1
+  },
+  {
+    q: "Elizabeth Lavenza's origins/role:",
+    options: [
+      "Victor’s cousin and later fiancée",
+      "A servant in the Frankenstein home",
+      "Victor’s sister by birth",
+      "A university student"
+    ],
+    correct: 0
+  },
+  {
+    q: "Which philosophers inspired Victor at age 13?",
+    options: [
+      "Aristotle, Plato, and Socrates",
+      "Cornelius Agrippa, Paracelsus, and Albertus Magnus",
+      "Newton, Galileo, and Descartes",
+      "Bacon, Hobbes, and Locke"
+    ],
+    correct: 1
+  },
+  {
+    q: "Cause of Caroline Frankenstein's death:",
+    options: [
+      "Tuberculosis",
+      "Scarlet fever contracted from Elizabeth",
+      "Old age",
+      "A carriage accident"
+    ],
+    correct: 1
+  },
+  {
+    q: "Victor’s obsession at Ingolstadt:",
+    options: [
+      "Alchemy",
+      "Creating life and mastering natural philosophy",
+      "Politics",
+      "Poetry"
+    ],
+    correct: 1
+  },
+  {
+    q: "When is the creature brought to life?",
+    options: [
+      "A bright spring morning",
+      "A dreary November night",
+      "A stormy summer evening",
+      "Midwinter’s Eve"
+    ],
+    correct: 1
+  },
+  {
+    q: "What is the creature’s appearance?",
+    options: [
+      "Handsome and noble",
+      "Deformed yet angelic",
+      "Gigantic with yellow skin and watery eyes",
+      "Childlike and small"
+    ],
+    correct: 2
+  },
+  {
+    q: "What evidence condemned Justine?",
+    options: [
+      "A knife found near the body",
+      "A confession letter",
+      "A locket found in her pocket",
+      "A witness testimony"
+    ],
+    correct: 2
+  },
+  {
+    q: "What did the creature secretly leave for the De Lacey family?",
+    options: [
+      "Flowers",
+      "Coins",
+      "Firewood",
+      "Letters"
+    ],
+    correct: 2
+  },
+  {
+    q: "Who arrives at the cottage and delights Felix?",
+    options: [
+      "Agatha",
+      "Safie",
+      "De Lacey",
+      "Victor"
+    ],
+    correct: 1
+  },
+  {
+    q: "What does the creature demand from Victor?",
+    options: [
+      "A new home",
+      "A female companion",
+      "Wealth",
+      "An education"
+    ],
+    correct: 1
+  },
+  {
+    q: "What does the creature vow after Victor destroys the female?",
+    options: [
+      "To forgive Victor",
+      "To destroy all mankind",
+      "I will be with you on your wedding night",
+      "To create his own mate"
+    ],
+    correct: 2
+  },
+  {
+    q: "Who is murdered on Victor’s wedding night?",
+    options: [
+      "Elizabeth",
+      "Clerval",
+      "William",
+      "Victor’s father"
+    ],
+    correct: 0
+  },
+  {
+    q: "Main cautionary theme of the novel:",
+    options: [
+      "The power of friendship",
+      "The pursuit of forbidden knowledge and its dangers",
+      "The importance of wealth",
+      "The triumph of science over nature"
+    ],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+const qEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const scoreEl = document.getElementById("score");
+const nextBtn = document.getElementById("next");
+
+function loadQuestion() {
+  const currentData = quizData[current];
+  qEl.textContent = `${current + 1}. ${currentData.q}`;
+  optionsEl.innerHTML = "";
+  feedbackEl.textContent = "";
+  currentData.options.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.classList.add("option");
+    div.innerHTML = `
+      <label>
+        <input type="radio" name="option" value="${i}">
+        ${opt}
+      </label>`;
+    optionsEl.appendChild(div);
+  });
+}
+
+function checkAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) {
+    feedbackEl.style.color = "orange";
+    feedbackEl.textContent = "Please select an answer!";
+    return false;
+  }
+  const answer = parseInt(selected.value);
+  if (answer === quizData[current].correct) {
+    feedbackEl.style.color = "lightgreen";
+    feedbackEl.textContent = "✅ Correct!";
+    score++;
+  } else {
+    feedbackEl.style.color = "tomato";
+    feedbackEl.textContent = "❌ Incorrect. Correct answer: " +
+      quizData[current].options[quizData[current].correct];
+  }
+  scoreEl.textContent = `Score: ${score}/${quizData.length}`;
+  return true;
+}
+
+nextBtn.addEventListener("click", () => {
+  const valid = checkAnswer();
+  if (!valid) return;
+
+  current++;
+  if (current < quizData.length) {
+    setTimeout(loadQuestion, 1000);
+  } else {
+    qEl.textContent = "🎉 Quiz complete!";
+    optionsEl.innerHTML = "";
+    feedbackEl.textContent = `Final Score: ${score}/${quizData.length}`;
+    nextBtn.style.display = "none";
+  }
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
